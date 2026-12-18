@@ -7,7 +7,7 @@ import { getExCategoryIcon } from "../constants/exerciseCategories";
 
 function ProtocolExCard({ entry, onRemove, onOpenStoryboard, onAnatomyClick }) {
   const [open, setOpen] = useState(false);
-  const ex = entry.exercise || {};
+  const ex = entry.exercise || entry;
   const catIcon = getExCategoryIcon(ex);
 
   return (

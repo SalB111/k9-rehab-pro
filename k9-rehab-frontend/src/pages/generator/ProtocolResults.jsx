@@ -1,3 +1,4 @@
+import SavePatientProtocol from "../../components/SavePatientProtocol";
 import ExerciseVideoLinks from "../../components/ExerciseVideoLinks";
 import React, { useState, useMemo, useCallback } from "react";
 import api from "../../api/axios";
@@ -65,6 +66,7 @@ export default function ProtocolResults({ protocol, setProtocol, setWizardStep, 
 
   return (
     <div className="print-protocol">
+      <SavePatientProtocol protocol={protocol} />
       {/* Storyboard Player Modal */}
       {showStoryboard && <StoryboardPlayer exerciseCode={showStoryboard} onClose={() => setShowStoryboard(null)} />}
       {/* Multi-exercise Storyboard Packet (print / save PDF / email) */}

@@ -75,6 +75,17 @@ async function initialize() {
 // ---------------------------------------------------------------------------
 
 async function createTables() {
+  await run(`CREATE TABLE IF NOT EXISTS patient_protocol_snapshots (
+    id TEXT PRIMARY KEY,
+    patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+    protocol_data TEXT NOT NULL,
+    clinician_id INTEGER NOT NULL,
+    clinician_username TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`);
+  await run(`CREATE INDEX IF NOT EXISTS idx_patient_protocol_snapshots_patient
+    ON patient_protocol_snapshots(patient_id, created_at DESC)`);
+
 
   // USERS TABLE (AUTH)
   await run(`
@@ -499,11 +510,28 @@ async function listSafetyEvents({ limit = 200, offset = 0, patient_id = null } =
   return { rows, total: countRow?.total || 0 };
 }
 
+async function getProtocolPatient(id) {
+  return get("SELECT id, name FROM patients WHERE id = ?", [id]);
+}
+
+async function savePatientProtocol(row) {
+  await run(`INSERT INTO patient_protocol_snapshots
+    (id, patient_id, protocol_data, clinician_id, clinician_username, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)`,
+    [row.id, row.patient_id, row.protocol_data, row.clinician_id, row.clinician_username, row.created_at]);
+  return row;
+}
+
+async function listPatientProtocols(patientId) {
+  return all(`SELECT * FROM patient_protocol_snapshots WHERE patient_id = ? ORDER BY created_at DESC, id DESC`, [patientId]);
+}
+
 // ---------------------------------------------------------------------------
 // EXPORTS
 // ---------------------------------------------------------------------------
 
 module.exports = {
+  getProtocolPatient, savePatientProtocol, listPatientProtocols,
   initialize,
   createTables,
   seedV2Library,

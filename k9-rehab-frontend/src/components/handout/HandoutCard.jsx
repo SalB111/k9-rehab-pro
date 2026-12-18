@@ -16,7 +16,10 @@ export default function HandoutCard({ exercise: e, density, toggles, index }) {
   const tierStyle = TIER_COLORS[e.evidence_tier] || TIER_COLORS["Consensus-Only"];
   const diffColor = DIFF_COLORS[e.difficulty_level] || "#1E293B";
 
-  const dosage = e.clinical_parameters?.dosage;
+  const dosage = e.clinical_parameters?.dosage || ((e.sets || e.reps || e.frequency) ? {
+    repetitions: e.sets || e.reps,
+    frequency: e.frequency,
+  } : null);
   const steps = e.steps || [];
   const truncSteps = steps.slice(0, density.maxSteps);
   const goodForm = (e.good_form || []).slice(0, isFull ? 6 : 3);

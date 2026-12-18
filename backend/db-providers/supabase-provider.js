@@ -372,7 +372,27 @@ async function close() {
 
 // ── Export ───────────────────────────────────────────────────────────────────
 
+async function getProtocolPatient(id) {
+  const { data, error } = await supabase.from('patients').select('id, name').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function savePatientProtocol(row) {
+  const { data, error } = await supabase.from('patient_protocol_snapshots').insert([row]).select('*').single();
+  if (error) throw error;
+  return data;
+}
+
+async function listPatientProtocols(patientId) {
+  const { data, error } = await supabase.from('patient_protocol_snapshots').select('*')
+    .eq('patient_id', patientId).order('created_at', { ascending: false }).order('id', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
 module.exports = {
+  getProtocolPatient, savePatientProtocol, listPatientProtocols,
   initialize,
   createTables,
   seedConditions,

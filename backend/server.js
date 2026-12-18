@@ -110,7 +110,7 @@ app.use(cors({
   origin: corsOrigins,
   credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: "6mb" }));
 app.use("/api", generalLimiter);
 
 // ---------------------------------------------------------------------------
@@ -326,13 +326,7 @@ app.patch("/api/patients/:id/measures", requireAuth, async (req, res) => {
   }
 });
 
-// Protocols by patient — SessionsView fetches this to show protocol history.
-// There's no dedicated protocols table yet (protocol_exercises exists but
-// isn't linked through a parent row), so return empty for now. Frontend
-// renders an empty "no protocols" state gracefully.
-app.get("/api/patients/:id/protocols", requireAuth, async (req, res) => {
-  res.json({ success: true, data: [] });
-});
+require("./patient-protocol-routes").registerPatientProtocolRoutes(app, { db, requireAuth });
 
 // ---------------------------------------------------------------------------
 // EXERCISES
@@ -432,6 +426,7 @@ app.post("/api/generate-protocol", requireAuth, (req, res) => {
       const exercises = selectExercisesForWeek(w, totalWeeks, ALL_EXERCISES, formData);
       weeks.push({
         week: w,
+        week_number: w,
         exercises,
         phaseInfo: exercises[0]?._phaseInfo || null,
       });
@@ -448,7 +443,11 @@ app.post("/api/generate-protocol", requireAuth, (req, res) => {
       success: true,
       data: {
         protocolType,
+        protocol_type: protocolType,
         totalWeeks,
+        protocol_length_weeks: totalWeeks,
+        patient_name: formData.patientName,
+        generated_at: new Date().toISOString(),
         frequency: formData.frequency || "2x/week",
         weeks,
         warnings: warnings || [],
