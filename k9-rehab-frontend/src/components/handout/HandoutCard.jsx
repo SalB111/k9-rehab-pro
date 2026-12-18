@@ -1,3 +1,4 @@
+import ExerciseVideoLinks from "../ExerciseVideoLinks";
 import React from "react";
 import { TIER_COLORS, DIFF_COLORS } from "./constants";
 
@@ -42,8 +43,8 @@ export default function HandoutCard({ exercise: e, density, toggles, index }) {
       }}>
         <span style={numBadge(18, 8)}>{index + 1}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 9, fontWeight: 700, color: "#0F4C81", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {e.name}
+          <div style={{ fontSize: 9, fontWeight: 700, color: "#0F4C81", overflowWrap: "anywhere" }}>
+            {e.name}<ExerciseVideoLinks exercise={e} printable />
           </div>
           {dosageStr && (
             <div style={{ fontSize: 7, color: "#64748B" }}>{dosageStr}</div>
@@ -67,7 +68,7 @@ export default function HandoutCard({ exercise: e, density, toggles, index }) {
         <span style={numBadge(20, 9)}>{index + 1}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "#0F4C81" }}>{e.name}</div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: "#0F4C81" }}>{e.name}<ExerciseVideoLinks exercise={e} printable /></div>
             <div style={{
               fontFamily: "monospace", fontSize: 8, fontWeight: 700,
               color: "#0F4C81", border: "1px solid #0F4C81", borderRadius: 3,
@@ -102,7 +103,7 @@ export default function HandoutCard({ exercise: e, density, toggles, index }) {
           <div style={{ display: "flex", alignItems: "flex-start", gap: 6, marginBottom: 4 }}>
             <span style={numBadge(18, 8)}>{index + 1}</span>
             <div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "#0F4C81", lineHeight: 1.2 }}>{e.name}</div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: "#0F4C81", lineHeight: 1.2 }}>{e.name}<ExerciseVideoLinks exercise={e} printable /></div>
               <div style={{ fontSize: 7, color: "#64748B", marginTop: 1 }}>{e.category}</div>
             </div>
           </div>
@@ -152,7 +153,7 @@ export default function HandoutCard({ exercise: e, density, toggles, index }) {
           <span style={numBadge(isFull ? 26 : 20, isFull ? 12 : 9)}>{index + 1}</span>
           <div>
             <div style={{ fontSize: isFull ? 18 : isCompact ? 12 : 14, fontWeight: 700, color: "#0F4C81", lineHeight: 1.3 }}>
-              {e.name}
+              {e.name}<ExerciseVideoLinks exercise={e} printable />
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
               <span style={{ fontSize: fs - 3, color: "#64748B", fontWeight: 500 }}>{e.category}</span>

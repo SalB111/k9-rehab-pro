@@ -1,3 +1,4 @@
+import ExerciseVideoLinks from "./ExerciseVideoLinks";
 import React, { useState } from "react";
 import { FiX, FiCheckCircle, FiAlertTriangle, FiBook, FiMonitor, FiLayers } from "react-icons/fi";
 import C from "../constants/colors";
@@ -15,6 +16,7 @@ function ProtocolExCard({ entry, onRemove, onOpenStoryboard, onAnatomyClick }) {
       overflow: "hidden", gridColumn: open ? "1 / -1" : undefined,
       boxShadow: "0 1px 3px rgba(0,0,0,0.06)"
     }}>
+      <div style={{ padding: "0 16px" }}><ExerciseVideoLinks exercise={entry} /></div>
       {/* Card header */}
       <div style={{ padding: "14px 16px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>

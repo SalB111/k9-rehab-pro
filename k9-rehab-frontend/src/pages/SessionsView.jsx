@@ -1,3 +1,4 @@
+import ExerciseVideoLinks from "../components/ExerciseVideoLinks";
 import React, { useEffect, useState } from "react";
 // Auth-aware axios — raw axios 401s on protected endpoints.
 import api, { API } from "../api/axios";
@@ -265,13 +266,14 @@ function SessionsView() {
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                       {exercises.map((ex, i) => (
-                        <span key={i} style={{
+                        <div key={i} style={{
                           fontSize: 10, fontWeight: 600, color: C.text,
                           background: C.bg, padding: "4px 10px",
                           borderRadius: 6, border: `1px solid ${C.border}`,
                         }}>
-                          {ex.exercise_name || ex.code || ex}
-                        </span>
+                          {ex.exercise_name || ex.name || ex.exercise?.name || ex.code || (typeof ex === "string" ? ex : "Exercise")}
+                          <ExerciseVideoLinks exercise={ex} />
+                        </div>
                       ))}
                     </div>
                   </div>

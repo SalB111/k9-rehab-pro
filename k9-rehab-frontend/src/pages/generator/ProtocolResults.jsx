@@ -1,3 +1,4 @@
+import ExerciseVideoLinks from "../../components/ExerciseVideoLinks";
 import React, { useState, useMemo, useCallback } from "react";
 import api from "../../api/axios";
 import {
@@ -567,6 +568,7 @@ export default function ProtocolResults({ protocol, setProtocol, setWizardStep, 
                             }} />
                           )}
                         </div>
+                        <ExerciseVideoLinks exercise={ex} />
                         {isOpen && (
                           <div style={{ marginTop: 8, borderTop: `1px solid ${C.border}`, paddingTop: 8 }}>
                             {ex.notes && <div style={{ fontSize: 10, color: C.textLight, marginBottom: 6, fontStyle: "italic" }}>{ex.notes}</div>}
