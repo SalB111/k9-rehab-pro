@@ -1,8 +1,9 @@
+import { getHandoutDosage, formatHandoutDosage } from "./dosage";
 import React from "react";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export default function HandoutTrackingSheet({ exercises, clinicName, patientName }) {
+export default function HandoutTrackingSheet({ exercises, clinicName, patientName, showDosage = true }) {
   return (
     <div className="handout-tracking-sheet" style={{ background: "#fff", padding: 20 }}>
       {/* Header */}
@@ -30,12 +31,7 @@ export default function HandoutTrackingSheet({ exercises, clinicName, patientNam
         </thead>
         <tbody>
           {exercises.map((e, i) => {
-            const dosage = e.clinical_parameters?.dosage;
-            const dosageStr = [
-              dosage?.repetitions,
-              dosage?.sets && `x${dosage.sets}`,
-              dosage?.frequency,
-            ].filter(Boolean).join(" ") || "Per clinician";
+            const dosageStr = formatHandoutDosage(getHandoutDosage(e)) || "Per clinician — dose pending";
 
             return (
               <tr key={e.code || i}>
@@ -43,7 +39,7 @@ export default function HandoutTrackingSheet({ exercises, clinicName, patientNam
                   <div style={{ fontSize: 10, color: "#1E293B" }}>{e.name}</div>
                   <div style={{ fontSize: 8, color: "#94A3B8", fontFamily: "monospace" }}>{e.code}</div>
                 </td>
-                <td style={{ ...td, fontSize: 8, color: "#64748B" }}>{dosageStr}</td>
+                <td style={{ ...td, fontSize: 8, color: "#64748B" }}>{showDosage ? dosageStr : "—"}</td>
                 {DAYS.map(d => (
                   <td key={d} style={{ ...td, textAlign: "center" }}>
                     <span style={{ display: "inline-block", width: 14, height: 14, border: "1.5px solid #94A3B8", borderRadius: 2 }} />

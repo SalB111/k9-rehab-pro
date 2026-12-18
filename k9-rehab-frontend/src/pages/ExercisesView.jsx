@@ -1,4 +1,6 @@
-﻿import React, { useEffect, useState, useRef } from "react";
+import ExerciseVideoLinks from "../components/ExerciseVideoLinks";
+import { EXERCISE_VIDEOS } from "../data/exerciseVideos";
+import React, { useEffect, useState, useRef } from "react";
 import api from "../api/axios";
 import {
   FiSearch, FiChevronDown, FiBook, FiMonitor, FiArrowUp, FiPlay, FiGrid, FiList, FiPrinter, FiLayers
@@ -40,7 +42,7 @@ function EvidenceSection({ grade, refs }) {
         <FiBook size={13} style={{ color: C.teal }} />
         <span style={{ fontSize: 11, fontWeight: 700, color: C.teal,
           textTransform: "uppercase", letterSpacing: "0.6px" }}>
-          {tr("Evidence-Based References")}
+          {tr("Source references — verification pending")}
         </span>
         {grade && (
           <span style={{
@@ -69,7 +71,7 @@ function EvidenceSection({ grade, refs }) {
                   {ref.type}
                 </span>
               )}
-              {ref.evidence_grade && (
+              {ref.verification_status === "clinically_verified" && ref.evidence_grade && (
                 <span style={{ background: C.greenBg, color: C.green, padding: "1px 7px",
                   borderRadius: 4, fontSize: 10, fontWeight: 700 }}>
                   {tr("Grade")} {ref.evidence_grade}
@@ -174,6 +176,7 @@ function ExerciseCard({ e, onOpenStoryboard, onUseInProtocol, onPrintHandout }) 
       {/* Expanded detail */}
       {open && (
         <div style={{ borderTop: `1px solid ${C.borderLight}`, padding: "0 20px 20px" }}>
+          <ExerciseVideoLinks exercise={e} />
           {/* Description */}
           {e.description && (
             <p style={{ fontSize: 13, color: C.text, lineHeight: 1.6, margin: "16px 0" }}>
@@ -556,6 +559,11 @@ function ExercisesView({ setView, setGenKey, setGenInitialStep }) {
           <PrintableHandout exercises={handoutExercises} onClose={() => setHandoutExercises(null)} />
         </React.Suspense>
       )}
+      <details style={{ ...S.card, padding: 16 }}>
+        <summary style={{ cursor: "pointer", fontWeight: 700 }}>Exercise video references ({EXERCISE_VIDEOS.length})</summary>
+        <p style={{ fontSize: 12 }}>Demonstrations from the supplied rehabilitation plans. Follow the patient's prescribed technique and dosage.</p>
+        <ExerciseVideoLinks videos={EXERCISE_VIDEOS} />
+      </details>
       {/* Search Toolbar */}
       <div style={{ ...S.card, padding: "16px 20px" }}>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>

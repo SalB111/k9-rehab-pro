@@ -1,3 +1,5 @@
+import PrintableHandout from "../components/handout/PrintableHandout";
+import ExerciseVideoLinks from "../components/ExerciseVideoLinks";
 import React, { useEffect, useState } from "react";
 // Auth-aware axios — raw axios 401s on protected endpoints.
 import api, { API } from "../api/axios";
@@ -10,20 +12,6 @@ import S from "../constants/styles";
 import { useToast } from "../components/Toast";
 import { useTr } from "../i18n/useTr";
 
-// ── Phase names and progression criteria ──
-const PHASE_NAMES = [
-  "Phase 1",
-  "Phase 2",
-  "Phase 3",
-  "Phase 4",
-];
-const PHASE_CRITERIA = [
-  "Pain controlled, incision healing, minimal edema",
-  "Weight bearing improving, ROM progressing, pain < 4/10",
-  "Full weight bearing, functional strength gains, pain < 2/10",
-  "Return to normal activity, maintenance exercises, owner compliance",
-];
-
 // ─────────────────────────────────────────────
 // SESSIONS VIEW — SOAP + CBPI OUTCOME MEASURES
 // ─────────────────────────────────────────────
@@ -32,6 +20,10 @@ function SessionsView() {
   const [patients, setPatients] = useState([]);
   const [loadingPatients, setLoadingPatients] = useState(true);
   const [selectedPatient, setSelectedPatient] = useState("");
+  const [protocolWeek, setProtocolWeek] = useState(1);
+  const [protocolLoading, setProtocolLoading] = useState(false);
+  const [protocolError, setProtocolError] = useState("");
+  const [showProtocolHandout, setShowProtocolHandout] = useState(false);
   const [activeTab, setActiveTab] = useState("soap");
   const toast = useToast();
 
@@ -62,28 +54,30 @@ function SessionsView() {
     api.get(`/patients`).then(r => setPatients(r.data?.data || r.data || [])).catch(() => toast(tr("Failed to load patients"))).finally(() => setLoadingPatients(false));
   }, []);
 
-  // Fetch protocols when patient is selected
+  // Cancel obsolete responses so a previous patient's plan cannot appear here.
   useEffect(() => {
-    if (selectedPatient) {
-      api.get(`/patients/${selectedPatient}/protocols`)
-        .then(r => setProtocols(r.data || []))
-        .catch(() => setProtocols([]));
-    } else {
-      setProtocols([]);
-    }
+    let cancelled = false;
+    setProtocols([]); setProtocolError(""); setProtocolWeek(1); setShowProtocolHandout(false);
+    if (!selectedPatient) { setProtocolLoading(false); return; }
+    setProtocolLoading(true);
+    api.get(`/patients/${selectedPatient}/protocols`).then(({ data }) => {
+      if (!cancelled) setProtocols(Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : []);
+    }).catch(() => {
+      if (!cancelled) setProtocolError("Could not load saved plans. Select the patient again to retry.");
+    }).finally(() => { if (!cancelled) setProtocolLoading(false); });
+    return () => { cancelled = true; };
   }, [selectedPatient]);
 
   // Calculate current phase from protocol data
   const getCurrentPhase = (protocol) => {
     const pd = protocol.protocol_data;
     if (!pd) return null;
-    const totalWeeks = pd.protocol_length_weeks || 16;
-    const weeksPerPhase = Math.ceil(totalWeeks / 4);
+    const totalWeeks = pd.protocol_length_weeks || pd.totalWeeks || pd.weeks?.length || 1;
     const generatedAt = new Date(pd.generated_at || protocol.created_at);
-    const daysSince = Math.max(0, (Date.now() - generatedAt.getTime()) / (1000 * 60 * 60 * 24));
-    const currentWeek = Math.min(totalWeeks, Math.ceil(daysSince / 7) || 1);
-    const currentPhase = Math.min(4, Math.ceil(currentWeek / weeksPerPhase));
-    return { currentWeek, currentPhase, totalWeeks, weeksPerPhase, generatedAt };
+    const currentWeek = Math.min(totalWeeks, protocolWeek);
+    const week = pd.weeks?.find(w => w.week_number === currentWeek);
+    const phaseInfo = week?.phaseInfo || week?.exercises?.[0]?._phaseInfo;
+    return { currentWeek, currentPhase: phaseInfo?.number, totalWeeks, generatedAt, phaseInfo };
   };
 
   // Get exercises for a specific week from protocol data
@@ -175,14 +169,19 @@ function SessionsView() {
         </select>
       </div>
 
+      {protocolLoading && <p role="status">Loading saved plans…</p>}
+      {protocolError && <p role="alert" style={{ color: C.red }}>{protocolError}</p>}
+      {selectedPatient && !protocolLoading && !protocolError && !protocols.length && <p>No saved plans for this patient yet. Save a draft from the protocol results first.</p>}
       {/* ═══════════ PROTOCOL CONTEXT PANEL ═══════════ */}
       {selectedPatient && protocols.length > 0 && (() => {
         const proto = protocols[0]; // Most recent protocol
+        if (proto.review_hold) return <div role="alert" style={{ ...S.card, color: C.red }}>
+          <strong>Saved draft held for clinical review</strong><p>{proto.review_hold}</p>
+        </div>;
         const phase = getCurrentPhase(proto);
         const pd = proto.protocol_data;
         if (!phase || !pd) return null;
         const exercises = getExercisesForWeek(proto, phase.currentWeek);
-        const phaseIdx = phase.currentPhase - 1; // 0-based for array access
 
         return (
           <div style={{
@@ -202,7 +201,7 @@ function SessionsView() {
               <FiFileText size={14} style={{ color: C.teal, flexShrink: 0 }} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: C.teal, textTransform: "uppercase", letterSpacing: "0.8px" }}>
-                  {tr("Active Protocol")}
+                  {tr("Latest saved draft — review required")}
                 </div>
                 <div style={{ fontSize: 12, fontWeight: 600, color: C.text, marginTop: 2 }}>
                   {pd.protocol_name || pd.protocol_type || tr("Rehabilitation Protocol")} — {pd.protocol_length_weeks} {tr("weeks")}
@@ -212,7 +211,7 @@ function SessionsView() {
                 fontSize: 10, fontWeight: 700, color: C.text,
                 background: C.tealLight, padding: "3px 10px", borderRadius: 10,
               }}>
-                {tr("Week")} {phase.currentWeek} · {tr("Phase")} {phase.currentPhase}
+                {tr("Week")} {phase.currentWeek}{phase.currentPhase ? ` · Phase ${phase.currentPhase}` : ""}
               </span>
               {protocolExpanded ? <FiChevronUp size={14} style={{ color: C.textLight }} /> : <FiChevronDown size={14} style={{ color: C.textLight }} />}
             </div>
@@ -220,43 +219,22 @@ function SessionsView() {
             {/* Expanded content */}
             {protocolExpanded && (
               <div style={{ padding: "16px 20px" }}>
-                {/* Phase indicator bar */}
-                <div style={{ display: "flex", gap: 4, marginBottom: 16 }}>
-                  {[1, 2, 3, 4].map(p => (
-                    <div key={p} style={{
-                      flex: 1, textAlign: "center", padding: "8px 4px", borderRadius: 6,
-                      background: p === phase.currentPhase ? C.tealLight : C.bg,
-                      border: p === phase.currentPhase ? `1.5px solid ${C.teal}` : `1px solid ${C.border}`,
-                    }}>
-                      <div style={{
-                        fontSize: 10, fontWeight: 700,
-                        color: p === phase.currentPhase ? C.teal : C.textLight,
-                      }}>
-                        P{p}
-                      </div>
-                      <div style={{
-                        fontSize: 10, color: p === phase.currentPhase ? C.text : C.textLight,
-                        marginTop: 2,
-                      }}>
-                        {tr(PHASE_NAMES[p - 1])}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Current phase details */}
-                <div style={{
-                  padding: "12px 16px", borderRadius: 8, marginBottom: 12,
-                  background: "rgba(14,165,233,0.06)", border: `1px solid ${C.teal}22`,
-                }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: C.teal, marginBottom: 4 }}>
-                    {tr("Phase")} {phase.currentPhase}: {tr(PHASE_NAMES[phaseIdx])}
-                  </div>
-                  <div style={{ fontSize: 11, color: C.text, lineHeight: 1.5 }}>
-                    <strong style={{ color: C.text }}>{tr("Progression criteria")}:</strong> {tr(PHASE_CRITERIA[phaseIdx])}
-                  </div>
-                </div>
-
+                <p style={{ fontSize: 12 }}>Viewing a planned week does not record treatment or authorize progression.</p>
+                <label>View planned week
+                  <select style={S.select} value={protocolWeek} onChange={e => setProtocolWeek(Number(e.target.value))}>
+                    {(pd.weeks || []).map(week => <option key={week.week_number} value={week.week_number}>Week {week.week_number}</option>)}
+                  </select>
+                </label>
+                <button type="button" style={S.btn("primary")} disabled={!exercises.length} onClick={() => setShowProtocolHandout(true)}>Open exercise handout</button>
+                {showProtocolHandout && <PrintableHandout
+                  exercises={exercises.map(ex => ({ ...(ex.exercise || {}), ...ex, name: ex.name || ex.exercise?.name || ex.code }))}
+                  protocolName="Draft — clinical review required"
+                  patientName={patients.find(p => String(p.id) === selectedPatient)?.name}
+                  onClose={() => setShowProtocolHandout(false)} />}
+                {phase.phaseInfo && <div style={{ margin: "12px 0", fontSize: 12 }}>
+                  <strong>{phase.phaseInfo.name || `Phase ${phase.currentPhase}`}</strong>
+                  {phase.phaseInfo.goal && <p>{phase.phaseInfo.goal}</p>}
+                </div>}
                 {/* Current week exercises */}
                 {exercises.length > 0 && (
                   <div>
@@ -265,13 +243,14 @@ function SessionsView() {
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                       {exercises.map((ex, i) => (
-                        <span key={i} style={{
+                        <div key={i} style={{
                           fontSize: 10, fontWeight: 600, color: C.text,
                           background: C.bg, padding: "4px 10px",
                           borderRadius: 6, border: `1px solid ${C.border}`,
                         }}>
-                          {ex.exercise_name || ex.code || ex}
-                        </span>
+                          {ex.exercise_name || ex.name || ex.exercise?.name || ex.code || (typeof ex === "string" ? ex : "Exercise")}
+                          <ExerciseVideoLinks exercise={ex} />
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -286,10 +265,7 @@ function SessionsView() {
                 }}>
                   <FiClipboard size={12} style={{ color: C.green, flexShrink: 0, marginTop: 2 }} />
                   <div style={{ fontSize: 10, color: C.text, lineHeight: 1.5 }}>
-                    <strong style={{ color: C.green }}>{tr("Assessment hint")}:</strong> {tr("Document progress toward Phase")} {phase.currentPhase} {tr("criteria")}.
-                    {phase.currentPhase < 4 && (
-                      <span> {tr("Next phase")} ({tr(PHASE_NAMES[phase.currentPhase])}) {tr("requires")}: {tr(PHASE_CRITERIA[phase.currentPhase])}.</span>
-                    )}
+                    Document the exercises actually performed, their dosage, and the patient's response separately from this planned week.
                   </div>
                 </div>
               </div>

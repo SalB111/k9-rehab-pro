@@ -8,6 +8,7 @@ const NAV = [
   { id: "dashboard",  label: "Dashboard",            icon: FiBarChart2,  desc: "Clinical dashboard" },
   { id: "clients",    label: "Patients",             icon: FiUsers,      desc: "Patient management" },
   { id: "exercises",  label: "Exercise Library",     icon: FiBookOpen,   desc: "260 evidence-based exercises" },
+  { id: "generator",  label: "Protocol Builder",    icon: FiFileText,   desc: "Generate and save patient draft plans" },
   { id: "sessions",   label: "SOAP Notes",           icon: FiClipboard,  desc: "SOAP notes & outcomes" },
   { id: "beau",       label: "Ask B.E.A.U.",          icon: FiCpu,        desc: "Biomedical Evidence-Based Analytical Unit" },
   { id: "helsinki",   label: "Helsinki Index",       icon: FiEdit3,      desc: "Chronic pain questionnaire (print for client)" },

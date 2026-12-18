@@ -202,7 +202,7 @@ export default function PrintableHandout({ exercises, patientName, protocolName,
           ))}
 
           {toggles.tracking && selectedExercises.length > 0 && !density.trackingCol && density.perPage <= 3 && (
-            <HandoutTrackingSheet exercises={selectedExercises} clinicName={clinicName} patientName={patientName} />
+            <HandoutTrackingSheet showDosage={toggles.dosage} exercises={selectedExercises} clinicName={clinicName} patientName={patientName} />
           )}
 
           {/* Footer */}
