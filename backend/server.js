@@ -427,7 +427,8 @@ app.post("/api/generate-protocol", requireAuth, (req, res) => {
       weeks.push({
         week: w,
         week_number: w,
-        exercises,
+        exercises: [],
+        candidate_exercises: exercises.map(ex => ({ ...ex, selection_source: "suggested", dosage_review_status: "pending" })),
         phaseInfo: exercises[0]?._phaseInfo || null,
       });
     }
@@ -442,6 +443,8 @@ app.post("/api/generate-protocol", requireAuth, (req, res) => {
     res.json({
       success: true,
       data: {
+        diagnosis: formData.diagnosis,
+        affectedRegion: formData.affectedRegion,
         protocolType,
         protocol_type: protocolType,
         totalWeeks,

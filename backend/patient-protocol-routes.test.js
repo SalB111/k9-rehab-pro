@@ -21,8 +21,9 @@ const draft = {
 before(async () => {
   await db.initialize(); await db.createTables();
   await db.run("INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)", ['test-clinician', 'not-a-real-password', 'clinician']);
-  await db.run("INSERT INTO patients (name, breed, age, weight, condition) VALUES (?, ?, ?, ?, ?)", ['Test Patient A', 'Mixed', 3, 20, 'Hip dysplasia']);
-  await db.run("INSERT INTO patients (name, breed, age, weight, condition) VALUES (?, ?, ?, ?, ?)", ['Test Patient B', 'Mixed', 3, 20, 'Hip dysplasia']);
+  await db.run("INSERT INTO patients (name, breed, age, weight, condition) VALUES (?, ?, ?, ?, ?)", ['Test Patient A', 'Mixed', 3, 20, 'Osteoarthritis']);
+  await db.run("INSERT INTO patients (name, breed, age, weight, condition) VALUES (?, ?, ?, ?, ?)", ['Test Patient B', 'Mixed', 3, 20, 'Osteoarthritis']);
+  await db.run("INSERT INTO patients (name, breed, age, weight, condition) VALUES (?, ?, ?, ?, ?)", ['Hip Test Patient', 'Mixed', 3, 20, 'Hip dysplasia']);
   token = jwt.sign({ id: 1 }, process.env.JWT_SECRET);
   const app = express(); app.use(express.json());
   registerPatientProtocolRoutes(app, { db, requireAuth });
@@ -77,4 +78,15 @@ test('saving revisions preserves earlier exercise snapshots', async () => {
   assert.equal(data.length, 2);
   assert.equal(data[0].protocol_data.weeks[0].exercises[0].sets, '3 repetitions');
   assert.equal(data[1].protocol_data.weeks[0].exercises[0].sets, '5 repetitions');
+});
+
+
+test('holds hip drafts using persisted patient condition and preserves existing records without serving exercise handouts', async () => {
+  assert.equal((await request(3, { protocol_data: { ...draft, reviewed: true } })).status, 422);
+  await db.savePatientProtocol({ id: 'old-hip-draft', patient_id: 3, protocol_data: JSON.stringify(draft), clinician_id: 1, clinician_username: 'test-clinician', created_at: new Date().toISOString() });
+  const { data } = await (await request(3)).json();
+  assert.match(data[0].review_hold, /clinical pathway review/);
+  assert.deepEqual(data[0].protocol_data.weeks, []);
+  const original = await db.get('SELECT protocol_data FROM patient_protocol_snapshots WHERE id = ?', ['old-hip-draft']);
+  assert.equal(JSON.parse(original.protocol_data).weeks.length, 2);
 });

@@ -89,20 +89,22 @@ function enhanceExercise(exercise) {
 
   // Build evidence base
   enhanced.evidence_base = {
-    grade: inferEvidenceGrade(exercise),
+    grade: null,
+    verification_status: "pending_source_and_patient_applicability_review",
     references: getReferences(exercise.code),
     key_findings: getKeyFindings(exercise),
     certification_required: DIFFICULTY_TO_CERT[exercise.difficulty_level] || CERTIFICATION_LEVELS.BASIC.code
   };
 
   // 3-tier evidence classification (additive — does not replace grade)
-  enhanced.evidence_tier = mapGradeToTier(enhanced.evidence_base.grade);
+  enhanced.evidence_tier = "Verification Pending";
 
   // Clinical tag set (inferred from exercise content)
   enhanced.clinical_tags = inferClinicalTags(exercise);
 
   // Build clinical parameters
   enhanced.clinical_parameters = {
+    dosage_review_status: "pending",
     dosage: inferDosage(exercise),
     post_surgical_timing: inferPostSurgicalTiming(exercise),
     contraindications_absolute: parseContraindications(exercise.contraindications, 'absolute'),

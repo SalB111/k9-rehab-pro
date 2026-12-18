@@ -1,3 +1,4 @@
+const { hasHipDysplasia, HIP_DYSPLASIA_HOLD } = require('./clinical-pathway-holds');
 // ============================================================================
 // CANINE REHABILITATION PROTOCOL SYSTEM
 // Full Hybrid Exercise Library Edition — Board-Certified Specialty Standard
@@ -433,6 +434,7 @@ const PROTOCOL_DEFINITIONS = {
 // Maps frontend diagnosis values to one of the 4 protocol types
 // ============================================================================
 function getProtocolType(diagnosis, affectedRegion, treatmentApproach) {
+  if (hasHipDysplasia({ diagnosis, affectedRegion })) return 'hip_review_required';
   const d = (diagnosis || '').toLowerCase();
   const r = (affectedRegion || '').toLowerCase();
   const t = (treatmentApproach || '').toLowerCase();
@@ -499,7 +501,8 @@ function getProtocolType(diagnosis, affectedRegion, treatmentApproach) {
   }
 
   // ── OA / EVERYTHING ELSE ──
-  // Hip dysplasia, elbow dysplasia, OA, obesity, soft tissue, fractures,
+  // Hip dysplasia is held for pathway review above. Other diagnoses, including
+  // elbow dysplasia, OA, obesity, soft tissue, fractures,
   // polytrauma, forelimb conditions all use the OA multimodal protocol.
   // Source-of-truth: Fractures and polytrauma are general orthopedic —
   // they need multimodal pain management + progressive weight bearing,
@@ -539,6 +542,7 @@ function getPhaseForWeek(weekNum, totalWeeks, protocolType) {
 function validateIntake(formData) {
   const errors = [];
   const warnings = [];
+  if (hasHipDysplasia(formData)) errors.push(HIP_DYSPLASIA_HOLD);
 
   // Patient name and client name are required — other fields get sensible defaults
   if (!formData.patientName)        errors.push('Patient name is required');
@@ -762,7 +766,9 @@ function getExcludedCodes(formData) {
 
   // ── 2. WEIGHT-BEARING STATUS GATES (SAFETY-CRITICAL) ──
   // NWB/TTWB/PWB patients must NOT receive exercises beyond their WB capacity
-  const wbStatus = (formData.weightBearingStatus || '').trim();
+  const wbValue = (formData.weightBearingStatus || '').trim();
+  const wbStatus = ({ 'Non-weight bearing': 'NWB', 'Toe-touching': 'TTWB',
+    'Partial': 'PWB', 'Full': 'FWB', 'As tolerated': 'WBAT' })[wbValue] || wbValue;
   if (wbStatus && WEIGHT_BEARING_EXCLUSIONS[wbStatus]) {
     WEIGHT_BEARING_EXCLUSIONS[wbStatus].forEach(code => excluded.add(code));
   }
@@ -894,6 +900,11 @@ const EVIDENCE_MAP = {
 // Includes: equipment gating, contraindication enforcement, evidence citations
 // ============================================================================
 function selectExercisesForWeek(weekNum, totalWeeks, allExercises, formData) {
+  if (hasHipDysplasia(formData)) {
+    const error = new Error(HIP_DYSPLASIA_HOLD);
+    error.code = 'CLINICAL_PATHWAY_REVIEW_REQUIRED';
+    throw error;
+  }
   // High-pain override: force palliative routing + Phase 1 only
   const effectiveApproach = formData._highPainOverride ? 'palliative' : formData.treatmentApproach;
 
@@ -948,7 +959,7 @@ function selectExercisesForWeek(weekNum, totalWeeks, allExercises, formData) {
     if (aquaticCodes.has(rx.code) && !hasAquatic) continue;
 
     // Skip modalities the clinic doesn't have
-    if (modalityGates[rx.code] !== undefined) {
+    if (Object.prototype.hasOwnProperty.call(modalityGates, rx.code)) {
       const hasModality = modalityGates[rx.code] === true || modalityGates[rx.code] === 'true';
       if (!hasModality) continue;
     }
@@ -1012,7 +1023,7 @@ function selectExercisesForWeek(weekNum, totalWeeks, allExercises, formData) {
       const fallbackExercises = [];
       for (const rx of fallbackPhase.exercises) {
         if (aquaticCodes.has(rx.code) && !hasAquatic) continue;
-        if (modalityGates[rx.code] !== undefined) {
+        if (Object.prototype.hasOwnProperty.call(modalityGates, rx.code)) {
           const hasModality = modalityGates[rx.code] === true || modalityGates[rx.code] === 'true';
           if (!hasModality) continue;
         }

@@ -1,3 +1,4 @@
+const { hasHipDysplasia, HIP_DYSPLASIA_HOLD } = require('./clinical-pathway-holds');
 // Immutable draft snapshots. Saving never approves a clinical plan.
 const { randomUUID } = require('node:crypto');
 
@@ -40,14 +41,17 @@ function registerPatientProtocolRoutes(app, { db, requireAuth }) {
   app.get('/api/patients/:id/protocols', requireAuth, async (req, res) => {
     if (!validId(req.params.id)) return res.status(400).json({ success: false, error: 'Invalid patient ID' });
     try {
-      if (!await db.getProtocolPatient(Number(req.params.id))) {
+      const patient = await db.getProtocolPatient(Number(req.params.id));
+      if (!patient) {
         return res.status(404).json({ success: false, error: 'Patient not found' });
       }
       const rows = await db.listPatientProtocols(Number(req.params.id));
-      res.json({ success: true, data: rows.map(row => ({
-        ...row,
-        protocol_data: typeof row.protocol_data === 'string' ? JSON.parse(row.protocol_data) : row.protocol_data,
-      })) });
+      res.json({ success: true, data: rows.map(row => {
+        const snapshot = typeof row.protocol_data === 'string' ? JSON.parse(row.protocol_data) : row.protocol_data;
+        const held = hasHipDysplasia(patient) || hasHipDysplasia(snapshot);
+        return { ...row, ...(held ? { review_hold: HIP_DYSPLASIA_HOLD } : {}),
+          protocol_data: held ? { ...snapshot, status: 'review_required', weeks: [] } : snapshot };
+      }) });
     } catch (error) {
       console.error('[Patient protocols] read failed:', error.message);
       res.status(500).json({ success: false, error: 'Could not load saved protocols' });
@@ -59,6 +63,9 @@ function registerPatientProtocolRoutes(app, { db, requireAuth }) {
     try {
       const patient = await db.getProtocolPatient(Number(req.params.id));
       if (!patient) return res.status(404).json({ success: false, error: 'Patient not found' });
+      if (hasHipDysplasia(patient) || hasHipDysplasia(req.body?.protocol_data)) {
+        return res.status(422).json({ success: false, error: HIP_DYSPLASIA_HOLD });
+      }
       let snapshot;
       try { snapshot = normalizeProtocol(req.body?.protocol_data, patient); }
       catch (error) { return res.status(400).json({ success: false, error: error.message }); }

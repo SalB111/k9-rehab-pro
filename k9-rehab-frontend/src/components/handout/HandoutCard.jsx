@@ -1,3 +1,4 @@
+import { getHandoutDosage, formatHandoutDosage } from "./dosage";
 import ExerciseVideoLinks from "../ExerciseVideoLinks";
 import React from "react";
 import { TIER_COLORS, DIFF_COLORS } from "./constants";
@@ -16,10 +17,7 @@ export default function HandoutCard({ exercise: e, density, toggles, index }) {
   const tierStyle = TIER_COLORS[e.evidence_tier] || TIER_COLORS["Consensus-Only"];
   const diffColor = DIFF_COLORS[e.difficulty_level] || "#1E293B";
 
-  const dosage = e.clinical_parameters?.dosage || ((e.sets || e.reps || e.frequency) ? {
-    repetitions: e.sets || e.reps,
-    frequency: e.frequency,
-  } : null);
+  const dosage = getHandoutDosage(e);
   const steps = e.steps || [];
   const truncSteps = steps.slice(0, density.maxSteps);
   const goodForm = (e.good_form || []).slice(0, isFull ? 6 : 3);
@@ -28,13 +26,7 @@ export default function HandoutCard({ exercise: e, density, toggles, index }) {
   const trackDays = isFull ? DAYS : pp <= 2 ? DAYS.slice(0, 5) : DAYS.slice(0, 3);
 
   // Shared dosage string builder
-  const dosageStr = dosage ? [
-    dosage.repetitions,
-    dosage.sets && `x${dosage.sets}`,
-    dosage.frequency,
-    dosage.duration,
-    dosage.hold_time && `hold ${dosage.hold_time}`,
-  ].filter(Boolean).join(" | ") : "";
+  const dosageStr = formatHandoutDosage(dosage);
 
   // ── 6 per page: ultra-compact single row ──
   if (isQuickRef) {
@@ -49,7 +41,7 @@ export default function HandoutCard({ exercise: e, density, toggles, index }) {
           <div style={{ fontSize: 9, fontWeight: 700, color: "#0F4C81", overflowWrap: "anywhere" }}>
             {e.name}<ExerciseVideoLinks exercise={e} printable />
           </div>
-          {dosageStr && (
+          {toggles.dosage && dosageStr && (
             <div style={{ fontSize: 7, color: "#64748B" }}>{dosageStr}</div>
           )}
         </div>

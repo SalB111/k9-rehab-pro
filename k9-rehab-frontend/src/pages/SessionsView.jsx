@@ -175,6 +175,9 @@ function SessionsView() {
       {/* ═══════════ PROTOCOL CONTEXT PANEL ═══════════ */}
       {selectedPatient && protocols.length > 0 && (() => {
         const proto = protocols[0]; // Most recent protocol
+        if (proto.review_hold) return <div role="alert" style={{ ...S.card, color: C.red }}>
+          <strong>Saved draft held for clinical review</strong><p>{proto.review_hold}</p>
+        </div>;
         const phase = getCurrentPhase(proto);
         const pd = proto.protocol_data;
         if (!phase || !pd) return null;

@@ -46,3 +46,14 @@ it('discards a late response from the previously selected patient', async () => 
   await new Promise(resolve => setTimeout(resolve, 0));
   expect(screen.queryByText('Latest saved draft — review required')).toBeNull();
 });
+
+
+it('withholds videos and handout controls when the stored draft is held for clinical review', async () => {
+  api.get.mockImplementation(url => Promise.resolve({ data: { data: url === '/patients' ? [{ id: 1, name: 'Test Patient' }] : [{ ...record, review_hold: 'Clinical pathway review required' }] } }));
+  render(<SessionsView />);
+  await screen.findByRole('option', { name: /Test Patient/ });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
+  expect((await screen.findByRole('alert')).textContent).toContain('Saved draft held for clinical review');
+  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Open exercise handout' })).toBeNull();
+});

@@ -42,7 +42,7 @@ function EvidenceSection({ grade, refs }) {
         <FiBook size={13} style={{ color: C.teal }} />
         <span style={{ fontSize: 11, fontWeight: 700, color: C.teal,
           textTransform: "uppercase", letterSpacing: "0.6px" }}>
-          {tr("Evidence-Based References")}
+          {tr("Source references — verification pending")}
         </span>
         {grade && (
           <span style={{
@@ -71,7 +71,7 @@ function EvidenceSection({ grade, refs }) {
                   {ref.type}
                 </span>
               )}
-              {ref.evidence_grade && (
+              {ref.verification_status === "clinically_verified" && ref.evidence_grade && (
                 <span style={{ background: C.greenBg, color: C.green, padding: "1px 7px",
                   borderRadius: 4, fontSize: 10, fontWeight: 700 }}>
                   {tr("Grade")} {ref.evidence_grade}

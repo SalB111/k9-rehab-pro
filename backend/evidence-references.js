@@ -120,30 +120,33 @@ const CORE_REFERENCES = {
     id: 'STRENGTH001',
     citation: 'Monk ML, Preston CA, McGowan CM. Effects of early intensive postoperative physiotherapy on limb function after tibial plateau leveling osteotomy in dogs with deficiency of the cranial cruciate ligament. Am J Vet Res. 2006;67(3):529-536.',
     type: 'Journal',
-    evidence_grade: 'A',
-    topics: ['Strengthening', 'TPLO', 'Post-surgical', 'Limb function'],
-    key_findings: 'Early intensive physiotherapy from day 3 post-TPLO significantly improves peak vertical force and limb symmetry at 6 and 12 weeks compared to rest-only protocols',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/?term=Monk+McGowan+2006+TPLO+physiotherapy+cranial+cruciate'
+    verification_status: 'abstract_checked_applicability_unresolved',
+    verification_date: '2026-12-17',
+    topics: ["TPLO", "Small comparative study", "Thigh circumference", "Range of motion"],
+    key_findings: "Eight dogs after TPLO were assigned to physiotherapy or a walking program (4 per group), with follow-up through 6 weeks. The abstract reports thigh circumference and ROM benefits; no between-group difference in lameness or weight-bearing scores. It does not support the previous 12-week peak-force claim.",
+    url: 'https://pubmed.ncbi.nlm.nih.gov/16506922/'
   },
 
   SIT_STAND_STUDY: {
     id: 'SITST001',
     citation: 'Bockstahler BA, Prickler B, Lewy E, Holler PJ, Vobornik A, Peham C. Hind limb kinematics during therapeutic exercises in dogs with osteoarthritis of the hip joints. Am J Vet Res. 2012;73(9):1371-1376.',
     type: 'Journal',
-    evidence_grade: 'A',
-    topics: ['Sit-to-stand', 'Strengthening', 'Hip OA', 'Kinematics'],
-    key_findings: 'Sit-to-stand exercises produce therapeutic loading of the hip joint through full ROM; superior hip muscle activation compared to walking alone',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/?term=Bockstahler+2012+sit+stand+kinematics+dogs+osteoarthritis'
+    verification_status: 'abstract_checked_applicability_unresolved',
+    verification_date: '2026-12-17',
+    topics: ["Hip OA", "Walking kinematics", "Applicability review required"],
+    key_findings: "Incline, decline and low-obstacle walking were studied in 10 dogs with hip osteoarthritis and 8 nonlame dogs. The abstract does not study sit-to-stands or establish their dosage.",
+    url: 'https://pubmed.ncbi.nlm.nih.gov/22924718/'
   },
 
   CAVALETTI_STUDY: {
     id: 'CAV001',
     citation: 'Bockstahler B, Kräutler C, Holler P, Kotschwar A, Vobornik A, Peham C. Pelvic limb kinematics and surface electromyography of the vastus lateralis, biceps femoris, and gluteus medius muscle in dogs with hip osteoarthritis. Vet Surg. 2012;41(1):54-62.',
     type: 'Journal',
-    evidence_grade: 'A',
-    topics: ['Cavaletti rails', 'Proprioception', 'Joint flexion', 'Gait retraining'],
-    key_findings: 'Cavaletti rail walking increases hip, stifle, and tarsal flexion angles by 12-20% compared to level walking, enhancing therapeutic joint ROM during active exercise',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/?term=Bockstahler+2012+pelvic+limb+kinematics+hip+osteoarthritis+dogs'
+    verification_status: 'abstract_checked_applicability_unresolved',
+    verification_date: '2026-12-17',
+    topics: ["Hip OA", "Walking electromyography", "Applicability review required"],
+    key_findings: "Walking kinematics and muscle activity were measured in 10 dogs with hip osteoarthritis and 7 sound dogs. The abstract does not evaluate cavaletti training or support a 12–20% joint-flexion claim.",
+    url: 'https://pubmed.ncbi.nlm.nih.gov/22188303/'
   },
 
   HILL_WALK_STUDY: {
@@ -173,10 +176,11 @@ const CORE_REFERENCES = {
     id: 'PROP001',
     citation: 'Hoelzler MG, Millis DL, Francis DA, Weigel JP. Results of arthroscopic versus open arthrotomy for surgical management of cranial cruciate ligament deficiency in dogs. Vet Surg. 2004;33(2):146-153.',
     type: 'Journal',
-    evidence_grade: 'A',
-    topics: ['Proprioception', 'CCL', 'Post-surgical', 'Balance training'],
-    key_findings: 'Proprioceptive rehabilitation post-CCL repair significantly restores joint position sense and reduces re-injury risk',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/?term=Hoelzler+Millis+2004+cranial+cruciate+arthroscopic+dogs'
+    verification_status: 'abstract_checked_applicability_unresolved',
+    verification_date: '2026-12-17',
+    topics: ["CCL surgery", "Postoperative morbidity", "Applicability review required"],
+    key_findings: "This experimental study compared arthroscopic versus open surgical approaches in 13 healthy dogs after CCL transection and stabilization. It does not establish proprioceptive-training efficacy or reinjury prevention.",
+    url: 'https://pubmed.ncbi.nlm.nih.gov/15027976/'
   },
 
   WOBBLE_BOARD_STUDY: {
@@ -196,10 +200,11 @@ const CORE_REFERENCES = {
     id: 'HYDRO001',
     citation: 'Levine D, Marcellin-Little DJ, Millis DL, Tragauer V, Osborne JA. Effects of partial immersion in water on vertical ground reaction forces and weight distribution in dogs. Am J Vet Res. 2010;71(12):1413-1416.',
     type: 'Journal',
-    evidence_grade: 'A',
-    topics: ['Underwater treadmill', 'Weight bearing', 'Hydrotherapy', 'Ground reaction force'],
-    key_findings: 'Water at carpus level reduces weight-bearing by 15%; at stifle by 62%; at hip by 91% — allows early therapeutic exercise with minimal joint load',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/?term=Levine+Marcellin+Millis+2010+water+immersion+ground+reaction+dogs'
+    verification_status: 'abstract_checked_applicability_unresolved',
+    verification_date: '2026-12-17',
+    topics: ["Static water immersion", "Healthy dogs", "Vertical ground reaction force"],
+    key_findings: "In 10 healthy adult dogs, mean vertical ground reaction force decreased by 9% with immersion to the tarsus, 15% to the stifle, and 62% to the hip. These static-immersion findings do not establish an individual patient’s treadmill prescription.",
+    url: 'https://pubmed.ncbi.nlm.nih.gov/21117991/'
   },
 
   SWIMMING_STUDY: {

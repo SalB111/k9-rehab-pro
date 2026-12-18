@@ -373,7 +373,7 @@ async function close() {
 // ── Export ───────────────────────────────────────────────────────────────────
 
 async function getProtocolPatient(id) {
-  const { data, error } = await supabase.from('patients').select('id, name').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('patients').select('id, name, condition').eq('id', id).maybeSingle();
   if (error) throw error;
   return data;
 }

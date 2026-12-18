@@ -511,7 +511,7 @@ async function listSafetyEvents({ limit = 200, offset = 0, patient_id = null } =
 }
 
 async function getProtocolPatient(id) {
-  return get("SELECT id, name FROM patients WHERE id = ?", [id]);
+  return get("SELECT id, name, condition FROM patients WHERE id = ?", [id]);
 }
 
 async function savePatientProtocol(row) {
